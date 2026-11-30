@@ -1,8 +1,15 @@
 import { SectionTitle } from '../../shared/ui/SectionTitle'
+import { PageMeta } from '../../shared/ui/PageMeta'
 
 export function LegalPage() {
   return (
     <article className="py-8 space-y-6 max-w-[var(--mesure)]">
+      <PageMeta
+        title="Mentions légales — CAP-MARJ"
+        description="Mentions légales et informations relatives à l'éditeur du site du CAP-MARJ."
+        path="/mentions-legales"
+        noIndex
+      />
       <SectionTitle level={1}>Mentions légales</SectionTitle>
       <p className="text-petit text-attention-texte bg-attention-fond p-3 rounded-[var(--rayon-fiche)]">
         Brouillon à faire relire par les juristes du centre avant publication.

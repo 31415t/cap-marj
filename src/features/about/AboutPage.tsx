@@ -4,6 +4,8 @@ import type { Axe, Organisation, Service, TimelineEvent } from '../../data/contr
 import { AxisBlock } from '../../shared/ui/AxisBlock'
 import { Timeline } from '../../shared/ui/Timeline'
 import { SectionTitle } from '../../shared/ui/SectionTitle'
+import { ChevronDown } from 'lucide-react'
+import { PageMeta } from '../../shared/ui/PageMeta'
 
 function Section({
   title,
@@ -18,7 +20,7 @@ function Section({
     <details open={defaultOpen} className="group border-b border-bordure py-4">
       <summary className="cursor-pointer list-none flex items-center justify-between gap-4 text-h2 font-titre text-marine">
         <span>{title}</span>
-        <span aria-hidden="true" className="text-encre-douce transition-transform group-open:rotate-45 text-h3">+</span>
+        <ChevronDown aria-hidden="true" className="w-5 h-5 shrink-0 text-encre-douce transition-transform duration-200 group-open:rotate-180" strokeWidth={1.5} />
       </summary>
       <div className="mt-4 space-y-4">{children}</div>
     </details>
@@ -41,6 +43,11 @@ export function AboutPage() {
 
   return (
     <article className="py-8 space-y-8">
+      <PageMeta
+        title="À propos — CAP-MARJ"
+        description="Découvrez l'identité, la mission, les quatre axes et l'historique du Centre d'Appui Psycho-Médical Jean Renold Alphonse."
+        path="/a-propos"
+      />
       <header className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
         <div className="md:col-span-7 space-y-4">
           <SectionTitle level={1}>À propos du CAP-MARJ</SectionTitle>

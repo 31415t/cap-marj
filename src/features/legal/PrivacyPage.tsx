@@ -1,8 +1,14 @@
 import { SectionTitle } from '../../shared/ui/SectionTitle'
+import { PageMeta } from '../../shared/ui/PageMeta'
 
 export function PrivacyPage() {
   return (
     <article className="py-8 space-y-6 max-w-[var(--mesure)]">
+      <PageMeta
+        title="Confidentialité — CAP-MARJ"
+        description="Informations sur les données collectées par le formulaire de contact du CAP-MARJ."
+        path="/confidentialite"
+      />
       <SectionTitle level={1}>Politique de confidentialité</SectionTitle>
       <p className="text-petit text-attention-texte bg-attention-fond p-3 rounded-[var(--rayon-fiche)]">
         Brouillon à faire relire par les juristes du centre avant publication.

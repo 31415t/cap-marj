@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 
 export interface AccordionItem {
   question: string
@@ -17,9 +17,9 @@ export function Accordion({ items, className = '' }: AccordionProps) {
         <details key={item.question} className="group py-3">
           <summary className="cursor-pointer list-none flex items-center justify-between gap-4 font-semibold text-encre">
             <span>{item.question}</span>
-            <Plus
+            <ChevronDown
               aria-hidden="true"
-              className="shrink-0 w-5 h-5 text-encre-douce transition-transform duration-200 group-open:rotate-45"
+              className="shrink-0 w-5 h-5 text-encre-douce transition-transform duration-200 group-open:rotate-180"
               strokeWidth={1.5}
             />
           </summary>

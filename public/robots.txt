@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cap-marj.org/sitemap.xml

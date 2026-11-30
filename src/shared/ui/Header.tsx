@@ -111,7 +111,7 @@ export function Header() {
       : null
 
   return (
-    <header className="bg-papier/50 backdrop-blur-md border-b border-vert-cap sticky top-0 z-50">
+    <header className="bg-papier border-b border-vert-cap sticky top-0 z-50">
       <div
         className="mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-4"
         style={{ maxWidth: 'var(--largeur-page)' }}
@@ -148,13 +148,14 @@ export function Header() {
                   className="inline-flex items-center gap-1 text-petit font-semibold text-encre hover:text-vert-cap"
                   aria-expanded={rubriquesOpen}
                   aria-haspopup="true"
+                  aria-controls="desktop-rubriques"
                   onClick={() => setRubriquesOpen((v) => !v)}
                 >
                   Ressources
                   <ChevronDown className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
                 </button>
                 {rubriquesOpen && (
-                  <div className="absolute left-0 top-full mt-2 min-w-[14rem] bg-papier border border-bordure rounded-[var(--rayon-fiche)] py-2 shadow-[var(--ombre-superposition)]">
+                  <div id="desktop-rubriques" className="absolute left-0 top-full mt-2 min-w-[14rem] bg-papier border border-bordure rounded-[var(--rayon-fiche)] py-2 shadow-[var(--ombre-superposition)]">
                     {rubriques.map((sub) =>
                       sub.kind === 'link' ? (
                         <Link

@@ -5,11 +5,14 @@ import { getContentRepository } from '../../data'
 import type { TeamMember } from '../../data/contracts'
 import { ArrowLeft } from 'lucide-react'
 import { SectionTitle } from '../../shared/ui/SectionTitle'
+import { PageMeta } from '../../shared/ui/PageMeta'
+import equipeSeed from '../../data/seed/equipe.json'
 
 export function TeamMemberPage() {
   const { slug } = useParams<{ slug: string }>()
-  const [member, setMember] = useState<TeamMember | null>(null)
-  const [notFound, setNotFound] = useState(false)
+  const initialMember = equipeSeed.find((candidate) => candidate.slug === slug) as TeamMember | undefined
+  const [member, setMember] = useState<TeamMember | null>(initialMember ?? null)
+  const [notFound, setNotFound] = useState(Boolean(slug && !initialMember))
 
   useEffect(() => {
     if (!slug) return
@@ -41,6 +44,23 @@ export function TeamMemberPage() {
 
   return (
     <article className="py-8 grid grid-cols-1 md:grid-cols-12 gap-8">
+      <PageMeta
+        title={`${member.fullName} — CAP-MARJ`}
+        description={`${member.fullName}, ${member.displayTitle}. Présentation professionnelle au sein du CAP-MARJ.`}
+        path={`/equipe/${member.slug}`}
+        image={member.photoPath || '/images/equipe/capmarjlogo.webp'}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Person',
+          name: member.fullName,
+          jobTitle: member.displayTitle,
+          ...(member.photoPath ? { image: member.photoPath } : {}),
+          worksFor: {
+            '@type': 'Organization',
+            name: 'CAP-MARJ',
+          },
+        }}
+      />
       <div className="md:col-span-4">
         <div className="aspect-[4/5] w-full bg-seve rounded-[var(--rayon-fiche)] overflow-hidden">
           {member.photoPath ? (

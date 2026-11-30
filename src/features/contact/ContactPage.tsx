@@ -5,6 +5,7 @@ import { site } from '../../config/site'
 import { EmergencyNotice } from '../../shared/ui/EmergencyNotice'
 import { ContactForm } from './ContactForm'
 import { SectionTitle } from '../../shared/ui/SectionTitle'
+import { PageMeta } from '../../shared/ui/PageMeta'
 
 export function ContactPage() {
   const [services, setServices] = useState<Service[]>([])
@@ -15,6 +16,11 @@ export function ContactPage() {
 
   return (
     <article className="py-8 space-y-10">
+      <PageMeta
+        title="Contact — CAP-MARJ"
+        description="Contactez le CAP-MARJ à Port-de-Paix pour une question, une prise de rendez-vous ou une demande d'information."
+        path="/contact"
+      />
       <header className="space-y-4">
         <SectionTitle level={1}>Contact</SectionTitle>
         <p className="text-lead text-encre-douce max-w-[var(--mesure)]">

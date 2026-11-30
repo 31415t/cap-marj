@@ -10,7 +10,9 @@ import { Accordion } from '../../shared/ui/Accordion'
 import { EmergencyNotice } from '../../shared/ui/EmergencyNotice'
 import { SectionTitle } from '../../shared/ui/SectionTitle'
 import axesSeed from '../../data/seed/axes.json'
+import faqSeed from '../../data/seed/faq.json'
 import { HeroVisual } from './HeroVisual'
+import { PageMeta } from '../../shared/ui/PageMeta'
 
 interface HomePageData {
   org: Organisation | null
@@ -25,7 +27,7 @@ const emptyHomePageData: HomePageData = {
   axes: [],
   services: [],
   team: [],
-  faq: [],
+  faq: faqSeed,
 }
 
 let cachedHomePageData: HomePageData | undefined
@@ -52,6 +54,33 @@ export function HomePage() {
 
   return (
     <>
+      <PageMeta
+        title="Accueil — CAP-MARJ"
+        description="Le CAP-MARJ accompagne les personnes et les communautés du Nord-Ouest autour de la santé globale, de la recherche, de l'entrepreneuriat social et de l'engagement communautaire."
+        path="/"
+        jsonLd={[
+          {
+            '@context': 'https://schema.org',
+            '@type': 'Organization',
+            name: 'Centre d’Appui Psycho-Médical Jean Renold Alphonse',
+            alternateName: 'CAP-MARJ',
+            url: (import.meta.env.VITE_SITE_URL as string | undefined) || '/',
+            logo: '/images/equipe/capmarjlogo.webp',
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: data.faq.map((item) => ({
+              '@type': 'Question',
+              name: item.question,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: item.answer,
+              },
+            })),
+          },
+        ]}
+      />
       <Hero axes={data.axes.length > 0 ? data.axes : axesSeed} />
       <AxesSection axes={data.axes} />
       <ServicesSection services={data.services} />
