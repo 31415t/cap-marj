@@ -8,14 +8,12 @@ function initials(fullName: string) {
 
 export interface TeamCardProps {
   member: TeamMember
+  onReadMore?: (member: TeamMember) => void
 }
 
-export function TeamCard({ member }: TeamCardProps) {
-  return (
-    <Link
-      to={`/equipe/${member.slug}`}
-      className="flex flex-col group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marine focus-visible:ring-offset-2 focus-visible:ring-offset-papier rounded-[var(--rayon-fiche)]"
-    >
+export function TeamCard({ member, onReadMore }: TeamCardProps) {
+  const content = (
+    <>
       <div className="aspect-[4/5] w-full bg-seve overflow-hidden rounded-[var(--rayon-fiche)]">
         {member.photoPath ? (
           <img src={member.photoPath} alt={`Portrait de ${member.fullName}`} className="w-full h-full object-cover" loading="lazy" />
@@ -29,9 +27,22 @@ export function TeamCard({ member }: TeamCardProps) {
       <p className="text-petit text-encre-douce">{member.displayTitle}</p>
       <p className="mt-2 text-corps text-encre-douce line-clamp-2">{member.shortBio}</p>
       <span className="mt-3 inline-flex items-center gap-2 text-petit font-semibold text-vert-cap group-hover:text-vert-cap-fonce">
-        Voir le profil complet
+        {onReadMore ? 'Lire la présentation' : 'Voir le profil complet'}
         <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
       </span>
+    </>
+  )
+
+  const className =
+    'flex flex-col group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marine focus-visible:ring-offset-2 focus-visible:ring-offset-papier rounded-[var(--rayon-fiche)]'
+
+  return onReadMore ? (
+    <button type="button" className={`${className} text-left`} onClick={() => onReadMore(member)}>
+      {content}
+    </button>
+  ) : (
+    <Link to={`/equipe/${member.slug}`} className={className}>
+      {content}
     </Link>
   )
 }

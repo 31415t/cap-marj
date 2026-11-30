@@ -1,3 +1,5 @@
+import { Plus } from 'lucide-react'
+
 export interface AccordionItem {
   question: string
   answer: string
@@ -15,12 +17,11 @@ export function Accordion({ items, className = '' }: AccordionProps) {
         <details key={item.question} className="group py-3">
           <summary className="cursor-pointer list-none flex items-center justify-between gap-4 font-semibold text-encre">
             <span>{item.question}</span>
-            <span
+            <Plus
               aria-hidden="true"
-              className="text-encre-douce transition-transform group-open:rotate-45"
-            >
-              +
-            </span>
+              className="shrink-0 w-5 h-5 text-encre-douce transition-transform duration-200 group-open:rotate-45"
+              strokeWidth={1.5}
+            />
           </summary>
           <p className="mt-2 text-encre-douce">{item.answer}</p>
         </details>

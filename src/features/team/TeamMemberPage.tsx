@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { getContentRepository } from '../../data'
 import type { TeamMember } from '../../data/contracts'
 import { ArrowLeft } from 'lucide-react'
+import { SectionTitle } from '../../shared/ui/SectionTitle'
 
 export function TeamMemberPage() {
   const { slug } = useParams<{ slug: string }>()
@@ -24,7 +25,7 @@ export function TeamMemberPage() {
   if (notFound) {
     return (
       <div className="py-12 text-center space-y-4">
-        <h1 className="text-h2 font-titre text-encre">Membre introuvable</h1>
+        <SectionTitle level={1} className="text-h2 text-encre justify-center">Membre introuvable</SectionTitle>
         <Link
   to="/equipe"
   className="inline-flex items-center gap-2 text-petit text-vert-cap hover:text-vert-cap-fonce"
@@ -53,7 +54,7 @@ export function TeamMemberPage() {
       </div>
       <div className="md:col-span-8 space-y-4">
         <Link to="/equipe" className="text-petit text-vert-cap underline underline-offset-[3px]">← Toute l'équipe</Link>
-        <h1 className="text-h1 font-titre text-encre">{member.fullName}</h1>
+        <SectionTitle level={1}>{member.fullName}</SectionTitle>
         <p className="text-lead text-encre-douce">{member.displayTitle}</p>
         {member.fullBio && <p className="text-corps text-encre-douce max-w-[var(--mesure)]">{member.fullBio}</p>}
       </div>

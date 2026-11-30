@@ -8,6 +8,9 @@ import { ServiceCard } from '../../shared/ui/ServiceCard'
 import { TeamCard } from '../../shared/ui/TeamCard'
 import { Accordion } from '../../shared/ui/Accordion'
 import { EmergencyNotice } from '../../shared/ui/EmergencyNotice'
+import { SectionTitle } from '../../shared/ui/SectionTitle'
+import axesSeed from '../../data/seed/axes.json'
+import { HeroVisual } from './HeroVisual'
 
 interface HomePageData {
   org: Organisation | null
@@ -49,7 +52,7 @@ export function HomePage() {
 
   return (
     <>
-      <Hero />
+      <Hero axes={data.axes.length > 0 ? data.axes : axesSeed} />
       <AxesSection axes={data.axes} />
       <ServicesSection services={data.services} />
       <AboutSection org={data.org} />
@@ -60,7 +63,7 @@ export function HomePage() {
   )
 }
 
-function Hero() {
+function Hero({ axes }: { axes: Axe[] }) {
   return (
     <section className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center py-4 md:py-8">
       <div className="md:col-span-7 space-y-6">
@@ -78,9 +81,13 @@ function Hero() {
         </div>
       </div>
       <div className="md:col-span-5">
-        <div className="aspect-16/10 bg-marine rounded-(--rayon-fiche) overflow-hidden">
-          <img src="/images/equipe/Eventpicture1.jpg" alt="" className="h-full w-full object-cover" />
-        </div>
+        <HeroVisual
+          imageSrc="/images/equipe/heroimage.jpg"
+          imageAlt="Groupe de personnes célébrant ensemble au coucher du soleil"
+          axes={axes}
+          imageWidth={5760}
+          imageHeight={3840}
+        />
       </div>
     </section>
   )
@@ -90,7 +97,7 @@ function AxesSection({ axes }: { axes: Axe[] }) {
   if (axes.length === 0) return null
   return (
     <section className="py-12 border-t border-bordure">
-      <h2 className="text-h2 font-titre text-marine mb-6">Les quatre axes du centre</h2>
+      <SectionTitle level={2} className="text-marine mb-6">Les quatre axes du centre</SectionTitle>
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         {axes.map((a) => <AxisBlock key={a.id} axe={a} />)}
       </div>
@@ -102,7 +109,7 @@ function ServicesSection({ services }: { services: Service[] }) {
   return (
     <section id="services" className="py-12 bg-brume -mx-4 md:-mx-6 px-4 md:px-6">
       <div className="mx-auto" style={{ maxWidth: 'var(--largeur-page)' }}>
-        <h2 className="text-h2 font-titre text-marine mb-6">Nos services</h2>
+        <SectionTitle level={2} className="text-marine mb-6">Nos services</SectionTitle>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {services.map((s) => (
             <ServiceCard key={s.id} service={s} />
@@ -126,7 +133,7 @@ function AboutSection({ org }: { org: Organisation | null }) {
   return (
     <section className="py-12 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
       <div className="md:col-span-7 space-y-4">
-        <h2 className="text-h2 font-titre text-marine">Le centre en bref</h2>
+        <SectionTitle level={2} className="text-marine">Le centre en bref</SectionTitle>
         <p className="text-corps text-encre-douce max-w-(--mesure)">
           Fondé le 10 octobre 2017 à Port-de-Paix, le CAP-MARJ accompagne les personnes et
           les communautés du Nord-Ouest autour de quatre axes : santé globale, recherche
@@ -139,7 +146,7 @@ function AboutSection({ org }: { org: Organisation | null }) {
       </div>
       <div className="md:col-span-5">
         <div className="aspect-4/3 bg-seve rounded-(--rayon-fiche) flex items-center justify-center">
-          <span className="text-marine text-petit">Photo du centre (à venir)</span>
+          <img src="/images/equipe/Eventpicture1.jpg" alt="" className="h-full w-full object-cover" />
         </div>
       </div>
     </section>
@@ -150,7 +157,7 @@ function TeamPreview({ team }: { team: TeamMember[] }) {
   if (team.length === 0) return null
   return (
     <section className="py-12 border-t border-bordure">
-      <h2 className="text-h2 font-titre text-marine mb-6">L'équipe</h2>
+      <SectionTitle level={2} className="text-marine mb-6">L'équipe</SectionTitle>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {team.map((m) => <TeamCard key={m.id} member={m} />)}
       </div>
@@ -167,7 +174,7 @@ function FaqSection({ faq }: { faq: FaqItem[] }) {
   if (faq.length === 0) return null
   return (
     <section id="faq" className="py-12">
-      <h2 className="text-h2 font-titre text-marine mb-6">Questions fréquentes</h2>
+      <SectionTitle level={2} className="text-marine mb-6">Questions fréquentes</SectionTitle>
       <Accordion items={faq.map((f) => ({ question: f.question, answer: f.answer }))} />
     </section>
   )
@@ -177,7 +184,7 @@ function ContactSection() {
   return (
     <section className="py-12 border-t border-bordure grid grid-cols-1 md:grid-cols-12 gap-8">
       <div className="md:col-span-5 space-y-4">
-        <h2 className="text-h2 font-titre text-marine">Contact</h2>
+        <SectionTitle level={2} className="text-marine">Contact</SectionTitle>
         <p className="text-corps text-encre-douce">
           Écrivez-nous pour toute question, prise de rendez-vous ou demande d'information.
         </p>

@@ -3,6 +3,7 @@ import { getContentRepository } from '../../data'
 import type { Axe, Organisation, Service, TimelineEvent } from '../../data/contracts'
 import { AxisBlock } from '../../shared/ui/AxisBlock'
 import { Timeline } from '../../shared/ui/Timeline'
+import { SectionTitle } from '../../shared/ui/SectionTitle'
 
 function Section({
   title,
@@ -42,7 +43,7 @@ export function AboutPage() {
     <article className="py-8 space-y-8">
       <header className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
         <div className="md:col-span-7 space-y-4">
-          <h1 className="text-h1 font-titre text-encre">À propos du CAP-MARJ</h1>
+          <SectionTitle level={1}>À propos du CAP-MARJ</SectionTitle>
           <p className="text-lead text-encre-douce max-w-(--mesure)">
             Centre d'Appui Psycho-Médical Jean Renold Alphonse, fondé le 10 octobre 2017 à
             Port-de-Paix, dans le département du Nord-Ouest. Le centre intervient autour de

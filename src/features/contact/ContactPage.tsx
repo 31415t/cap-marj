@@ -4,6 +4,7 @@ import type { Service } from '../../data/contracts'
 import { site } from '../../config/site'
 import { EmergencyNotice } from '../../shared/ui/EmergencyNotice'
 import { ContactForm } from './ContactForm'
+import { SectionTitle } from '../../shared/ui/SectionTitle'
 
 export function ContactPage() {
   const [services, setServices] = useState<Service[]>([])
@@ -15,7 +16,7 @@ export function ContactPage() {
   return (
     <article className="py-8 space-y-10">
       <header className="space-y-4">
-        <h1 className="text-h1 font-titre text-encre">Contact</h1>
+        <SectionTitle level={1}>Contact</SectionTitle>
         <p className="text-lead text-encre-douce max-w-[var(--mesure)]">
           Écrivez-nous pour toute question, prise de rendez-vous ou demande d'information.
         </p>

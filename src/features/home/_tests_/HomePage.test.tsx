@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { HomePage } from '../HomePage'
 
@@ -21,11 +21,21 @@ describe('HomePage', () => {
   it('affiche les quatre axes après chargement', async () => {
     renderHome()
     await waitFor(() => {
-      expect(screen.getByText('Santé globale')).toBeInTheDocument()
-      expect(screen.getByText('Recherche intégrée')).toBeInTheDocument()
-      expect(screen.getByText('Entrepreneuriat social')).toBeInTheDocument()
-      expect(screen.getByText('Engagement communautaire')).toBeInTheDocument()
+      const heroAxes = within(screen.getByRole('list', { name: 'Axes du centre' }))
+      expect(heroAxes.getByText('Santé globale')).toBeInTheDocument()
+      expect(heroAxes.getByText('Recherche intégrée')).toBeInTheDocument()
+      expect(heroAxes.getByText('Entrepreneuriat social')).toBeInTheDocument()
+      expect(heroAxes.getByText('Engagement communautaire')).toBeInTheDocument()
     })
+  })
+
+  it('affiche une image descriptive dans le visuel du hero', () => {
+    renderHome()
+    expect(
+      screen.getByRole('img', {
+        name: 'Groupe de personnes célébrant ensemble au coucher du soleil',
+      }),
+    ).toBeInTheDocument()
   })
 
   it('affiche les 5 services après chargement', async () => {

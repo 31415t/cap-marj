@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
 import { TeamCard } from '../TeamCard'
 import type { TeamMember } from '../../../data/contracts'
 
@@ -15,22 +16,30 @@ const base: TeamMember = {
   isPublished: true,
 }
 
+function renderCard(member: TeamMember = base) {
+  return render(
+    <MemoryRouter>
+      <TeamCard member={member} />
+    </MemoryRouter>,
+  )
+}
+
 describe('TeamCard', () => {
   it('affiche nom, fonction, résumé', () => {
-    render(<TeamCard member={base} />)
+    renderCard()
     expect(screen.getByRole('heading', { name: 'Jean Renold Alphonse' })).toBeInTheDocument()
     expect(screen.getByText('Fondateur')).toBeInTheDocument()
     expect(screen.getByText('Psychologue et professeur.')).toBeInTheDocument()
   })
 
   it('affiche un placeholder initiale quand photoPath est null', () => {
-    render(<TeamCard member={base} />)
+    renderCard()
     expect(screen.getByText('JR', { selector: 'div' })).toBeInTheDocument()
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
   })
 
   it('affiche une image quand photoPath est fourni', () => {
-    render(<TeamCard member={{ ...base, photoPath: '/photo.jpg' }} />)
+    renderCard({ ...base, photoPath: '/photo.jpg' })
     const img = screen.getByRole('img', { name: /portrait de jean renold alphonse/i })
     expect(img).toHaveAttribute('src', '/photo.jpg')
   })

@@ -1,7 +1,9 @@
+import { SectionTitle } from '../../shared/ui/SectionTitle'
+
 export function PrivacyPage() {
   return (
     <article className="py-8 space-y-6 max-w-[var(--mesure)]">
-      <h1 className="text-h1 font-titre text-encre">Politique de confidentialité</h1>
+      <SectionTitle level={1}>Politique de confidentialité</SectionTitle>
       <p className="text-petit text-attention-texte bg-attention-fond p-3 rounded-[var(--rayon-fiche)]">
         Brouillon à faire relire par les juristes du centre avant publication.
       </p>

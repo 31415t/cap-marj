@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, Menu, X } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
-import { Button } from './Button'
+import { ButtonLink } from './Button'
 import { Badge } from './Badge'
 import { features, hasAnyRubrique } from '../../config/features'
 import logoUrl from '/images/equipe/capmarjlogo.webp'
@@ -198,7 +198,7 @@ export function Header() {
             )
           )}
 
-          <Button>Nous contacter</Button>
+          <ButtonLink to="/contact">Nous contacter</ButtonLink>
         </nav>
 
         {/* Bouton mobile */}
@@ -297,7 +297,9 @@ export function Header() {
             )}
 
             <div className="pt-3">
-              <Button onClick={() => setMobileOpen(false)}>Nous contacter</Button>
+              <ButtonLink to="/contact" onClick={() => setMobileOpen(false)}>
+                Nous contacter
+              </ButtonLink>
             </div>
           </nav>
         </div>

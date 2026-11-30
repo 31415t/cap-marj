@@ -1,398 +1,85 @@
-Il reste **Contact** pour clore V0-D. C'est la page la plus sensible : formulaire, anti-spam, fonction serveur, Resend. Je vous donne tout en une session, avec les choix par défaut documentés.
-
-## Deux décisions par défaut (à valider)
-
-1. **TRD-Q01 (domaine)** : sans domaine vérifié chez Resend, le formulaire n'envoie qu'à l'adresse du développeur. On part là-dessus, avec une variable `CONTACT_TO_EMAIL` qui permettra de basculer vers l'adresse du centre quand le domaine sera prêt.
-2. **Turnstile** : on part sur le **repli honeypot + limitation de débit** (prévu par le TRD §8), et on ajoutera Turnstile quand vous aurez les clés. Le code est structuré pour que l'ajout soit trivial.
-
----
-
-## 1. Contrat du formulaire
-
-**`src/data/contracts/contactRequest.ts`**
-
-```ts
-import { z } from 'zod'
-
-export const ContactRequestSchema = z.object({
-  name: z.string().min(2, 'Indiquez votre nom.').max(120),
-  email: z.string().email('Adresse courriel invalide.').optional().or(z.literal('')),
-  phone: z.string().min(6, 'Numéro trop court.').max(40).optional().or(z.literal('')),
-  serviceId: z.string().uuid().optional().or(z.literal('')),
-  message: z.string().min(10, 'Message trop court (10 caractères minimum).').max(4000, 'Message trop long (4000 caractères maximum).'),
-  // honeypot : doit rester vide
-  website: z.string().max(200).optional(),
-}).refine((d) => d.email || d.phone, {
-  message: 'Indiquez au moins un courriel ou un téléphone.',
-  path: ['email'],
-})
-
-export type ContactRequest = z.infer<typeof ContactRequestSchema>
-```
-
-Ajoutez `export * from './contactRequest'` dans `src/data/contracts/index.ts`.
-
----
-
-## 2. Formulaire — `src/features/contact/ContactForm.tsx`
-
-```tsx
-import { useState } from 'react'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { ContactRequestSchema, type ContactRequest } from '../../data/contracts'
-import type { Service } from '../../data/contracts'
-import { Field } from '../../shared/ui/Field'
-import { Button } from '../../shared/ui/Button'
-
-type Props = { services: Service[] }
-
-export function ContactForm({ services }: Props) {
-  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
-  const [serverError, setServerError] = useState<string | null>(null)
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors, isSubmitting },
-  } = useForm<ContactRequest>({
-    resolver: zodResolver(ContactRequestSchema),
-    defaultValues: { name: '', email: '', phone: '', serviceId: '', message: '', website: '' },
-  })
-
-  const onSubmit = async (data: ContactRequest) => {
-    setStatus('sending')
-    setServerError(null)
-    try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      })
-      const body = await res.json().catch(() => ({}))
-      if (!res.ok) {
-        setServerError(body.error ?? 'Envoi impossible. Réessayez.')
-        setStatus('error')
-        return
-      }
-      reset()
-      setStatus('success')
-    } catch {
-      setServerError('Connexion interrompue. Vérifiez votre réseau puis réessayez.')
-      setStatus('error')
-    }
-  }
-
-  if (status === 'success') {
-    return (
-      <div role="status" className="border border-bordure rounded-[var(--rayon-fiche)] p-6">
-        <p className="font-semibold text-encre">Votre message est envoyé.</p>
-        <p className="mt-2 text-petit text-encre-douce">
-          Nous vous répondrons dans les meilleurs délais.
-        </p>
-        <button
-          type="button"
-          onClick={() => setStatus('idle')}
-          className="mt-4 text-petit text-vert-cap underline underline-offset-[3px]"
-        >
-          Envoyer un autre message
-        </button>
-      </div>
-    )
-  }
-
-  return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4 max-w-xl">
-      <p className="text-petit text-attention-texte bg-attention-fond p-3 rounded-[var(--rayon-fiche)]">
-        Ne décrivez pas votre situation personnelle dans ce formulaire. Nous en parlerons lors de notre échange.
-      </p>
-
-      <Field label="Nom" error={errors.name?.message} {...register('name')} autoComplete="name" />
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Field
-          label="Courriel"
-          type="email"
-          autoComplete="email"
-          help="Laissez vide si vous préférez le téléphone."
-          error={errors.email?.message}
-          {...register('email')}
-        />
-        <Field
-          label="Téléphone"
-          type="tel"
-          autoComplete="tel"
-          help="Laissez vide si vous préférez le courriel."
-          error={errors.phone?.message}
-          {...register('phone')}
-        />
-      </div>
-
-      <Field as="select" label="Service concerné" error={errors.serviceId?.message} {...register('serviceId')}>
-        <option value="">— Choisir —</option>
-        {services.map((s) => (
-          <option key={s.id} value={s.id}>{s.name}</option>
-        ))}
-      </Field>
-
-      <Field as="textarea" label="Message" error={errors.message?.message} {...register('message')} />
-
-      {/* honeypot invisible */}
-      <div className="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
-        <label>
-          Site web
-          <input type="text" tabIndex={-1} autoComplete="off" {...register('website')} />
-        </label>
-      </div>
-
-      {serverError && (
-        <p role="alert" className="text-petit text-erreur">{serverError}</p>
-      )}
-
-      <Button type="submit" disabled={isSubmitting || status === 'sending'}>
-        {status === 'sending' ? 'Envoi en cours…' : 'Envoyer le message'}
-      </Button>
-    </form>
-  )
-}
-```
-
-> Installez `react-hook-form` et `@hookform/resolvers` :
-> ```bash
-> npm install react-hook-form @hookform/resolvers
-> ```
-
----
-
-## 3. `src/features/contact/ContactPage.tsx`
-
-```tsx
-import { useEffect, useState } from 'react'
-import { getContentRepository } from '../../data'
-import type { Service } from '../../data/contracts'
-import { EmergencyNotice } from '../../shared/ui/EmergencyNotice'
-import { ContactForm } from './ContactForm'
-import { site } from '../../config/site'
-
-export function ContactPage() {
-  const [services, setServices] = useState<Service[]>([])
-
-  useEffect(() => {
-    getContentRepository().listServices().then(setServices)
-  }, [])
-
-  return (
-    <article className="py-8 space-y-10">
-      <header className="space-y-4">
-        <h1 className="text-h1 font-titre text-encre">Contact</h1>
-        <p className="text-lead text-encre-douce max-w-[var(--mesure)]">
-          Écrivez-nous pour toute question, prise de rendez-vous ou demande d'information.
-        </p>
-      </header>
-
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
-        <div className="md:col-span-5 space-y-6">
-          <section className="space-y-2">
-            <h2 className="text-h2 font-titre text-marine">Coordonnées</h2>
-            <p className="text-corps text-encre-douce">
-              {site.address}<br />
-              <a href={`mailto:${site.contactEmail}`} className="text-vert-cap underline underline-offset-[3px]">
-                {site.contactEmail}
-              </a><br />
-              {site.phones.map((p, i) => (
-                <span key={p}>
-                  <a href={`tel:${p}`} className="text-vert-cap underline underline-offset-[3px]">{p}</a>
-                  {i < site.phones.length - 1 ? ' · ' : ''}
-                </span>
-              ))}
-            </p>
-          </section>
-
-          <EmergencyNotice phones={[...site.phones]} />
-        </div>
-
-        <div className="md:col-span-7">
-          <h2 className="text-h2 font-titre text-marine mb-4">Formulaire de contact</h2>
-          <ContactForm services={services} />
-        </div>
-      </div>
-    </article>
-  )
-}
-```
-
----
-
-## 4. Fonction serveur — `api/contact.ts`
-
-```ts
-import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { ContactRequestSchema } from '../src/data/contracts/contactRequest'
-
-const RATE_LIMIT = new Map<string, number[]>()
-const WINDOW_MS = 10 * 60 * 1000
-const MAX_PER_WINDOW = 5
-
-function rateLimited(ip: string) {
-  const now = Date.now()
-  const arr = (RATE_LIMIT.get(ip) ?? []).filter((t) => now - t < WINDOW_MS)
-  if (arr.length >= MAX_PER_WINDOW) return true
-  arr.push(now)
-  RATE_LIMIT.set(ip, arr)
-  return false
-}
-
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST')
-    return res.status(405).json({ error: 'Méthode non autorisée.' })
-  }
-
-  const ip = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() ?? 'unknown'
-  if (rateLimited(ip)) {
-    return res.status(429).json({ error: 'Trop de demandes. Réessayez plus tard.' })
-  }
-
-  const parsed = ContactRequestSchema.safeParse(req.body)
-  if (!parsed.success) {
-    return res.status(400).json({ error: 'Formulaire invalide.', details: parsed.error.flatten() })
-  }
-
-  const { website, ...data } = parsed.data
-  if (website) return res.status(200).json({ ok: true }) // honeypot : on ignore silencieusement
-
-  const apiKey = process.env.RESEND_API_KEY
-  const to = process.env.CONTACT_TO_EMAIL
-  const from = process.env.CONTACT_FROM_EMAIL ?? 'CAP-MARJ <onboarding@resend.dev>'
-
-  if (!apiKey || !to) {
-    return res.status(503).json({ error: 'Le service de courriel n’est pas configuré.' })
-  }
-
-  const subject = `Nouvelle demande de contact — ${data.name}`
-  const text = [
-    `Nom : ${data.name}`,
-    data.email ? `Courriel : ${data.email}` : null,
-    data.phone ? `Téléphone : ${data.phone}` : null,
-    data.serviceId ? `Service : ${data.serviceId}` : null,
-    '',
-    data.message,
-  ].filter(Boolean).join('\n')
-
-  try {
-    const r = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from, to, subject, text, reply_to: data.email || undefined }),
-    })
-    if (!r.ok) {
-      const detail = await r.text()
-      console.error('Resend error', r.status, detail)
-      return res.status(502).json({ error: 'Envoi impossible pour le moment.' })
-    }
-    return res.status(200).json({ ok: true })
-  } catch (e) {
-    console.error('Contact handler error', e)
-    return res.status(500).json({ error: 'Erreur interne.' })
-  }
-}
-```
-
-> Installez `@vercel/node` en dev :
-> ```bash
-> npm install -D @vercel/node
-> ```
-
----
-
-## 5. `.env.example`
-
-```bash
-# Source de données : mock (V0) | supabase (V1)
-VITE_DATA_SOURCE=mock
-
-# Mode démo : true affiche les rubriques futures en « Bientôt »
-VITE_DEMO_MODE=false
-
-# Clés publiques (Supabase, Turnstile) — V1
-VITE_SUPABASE_URL=
-VITE_SUPABASE_ANON_KEY=
-VITE_TURNSTILE_SITE_KEY=
-
-# Secrets serveur — NE JAMAIS préfixer par VITE_
-RESEND_API_KEY=
-CONTACT_TO_EMAIL=
-CONTACT_FROM_EMAIL=
-TURNSTILE_SECRET_KEY=
-```
-
----
-
-## 6. Route et tests
-
-Dans `src/App.tsx`, remplacez le placeholder Contact par `ContactPage` :
-
-```tsx
-import { ContactPage } from './features/contact/ContactPage'
-// ...
-{ path: 'contact', Component: ContactPage },
-```
-
-**`src/features/contact/__tests__/ContactForm.test.tsx`** (minimum) :
-
-```tsx
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { ContactForm } from '../ContactForm'
-
-beforeEach(() => {
-  global.fetch = vi.fn()
-})
-
-describe('ContactForm', () => {
-  it('affiche une erreur si message trop court', async () => {
-    render(<ContactForm services={[]} />)
-    await userEvent.type(screen.getByLabelText('Nom'), 'Jean')
-    await userEvent.type(screen.getByLabelText('Courriel'), 'jean@example.com')
-    await userEvent.type(screen.getByLabelText('Message'), 'court')
-    await userEvent.click(screen.getByRole('button', { name: /envoyer/i }))
-    expect(await screen.findByText(/message trop court/i)).toBeInTheDocument()
-  })
-
-  it('exige au moins un courriel ou un téléphone', async () => {
-    render(<ContactForm services={[]} />)
-    await userEvent.type(screen.getByLabelText('Nom'), 'Jean')
-    await userEvent.type(screen.getByLabelText('Message'), 'Bonjour, je voudrais des informations.')
-    await userEvent.click(screen.getByRole('button', { name: /envoyer/i }))
-    expect(await screen.findByText(/indiquez au moins un courriel ou un téléphone/i)).toBeInTheDocument()
-  })
-
-  it('affiche le succès quand le serveur répond ok', async () => {
-    (global.fetch as any).mockResolvedValue({ ok: true, json: async () => ({ ok: true }) })
-    render(<ContactForm services={[]} />)
-    await userEvent.type(screen.getByLabelText('Nom'), 'Jean')
-    await userEvent.type(screen.getByLabelText('Courriel'), 'jean@example.com')
-    await userEvent.type(screen.getByLabelText('Message'), 'Bonjour, je voudrais des informations.')
-    await userEvent.click(screen.getByRole('button', { name: /envoyer/i }))
-    await waitFor(() => expect(screen.getByText(/votre message est envoyé/i)).toBeInTheDocument())
-  })
-})
-```
-
----
-
-## 7. Vérification
-
-```bash
-npm run test
-npm run build
-npm run dev
-```
-
-**Attendu** :
-- `/contact` : coordonnées, mention d'urgence, formulaire.
-- Sans `RESEND_API_KEY` ni `CONTACT_TO_EMAIL` dans `.env`, l'envoi renvoie une erreur 503 claire.
-- Avec les variables (en local, `.env` non versionné), l'envoi part vers `CONTACT_TO_EMAIL`.
-- `npm run test` : 3 tests `ContactForm` + les existants.
+# Tâche : créer le visuel du hero de l'accueil (image encadrée + pastilles des 4 axes)
+
+## Idée
+Le hero de l'accueil garde sa composition actuelle : texte à gauche, visuel à droite. On remplace le simple bloc de couleur à droite par un visuel composé :
+1. Une image réelle (fournie par le client, issue d'Unsplash, optimisée) dans un cadre irrégulier « doux ».
+2. Quatre pastilles qui chevauchent le bord de l'image, une par axe du centre, avec le nom de l'axe.
+
+Le but est de donner une signature humaine et artisanale au hero (cadre non rectangulaire), sans charger la page ni masquer l'image, et de rappeler visuellement les 4 axes qui font l'identité du centre.
+
+## But
+- Éviter le hero générique (image plein fond + texte centré) et le rendu « document Word » (bloc plat).
+- Donner une présence visuelle au hero sans dégrader la lisibilité du texte (le texte reste sur fond papier, à gauche).
+- Rappeler les 4 axes de façon visuelle, sans les répéter dans le corps du hero (ils sont déjà dans la section suivante).
+- Rester responsive : sur mobile, la composition s'empile (texte au-dessus, image en dessous, pastilles en grille sous l'image).
+- Rester accessible : contraste garanti (pastilles opaques, texte sur fond papier), pas d'information portée par la seule couleur, image avec texte alternatif.
+
+## Comment implémenter
+
+### 1. Créer un composant dédié
+Créer un composant `HeroVisual` (dans `src/features/home/` ou `src/shared/ui/` selon la convention retenue) qui reçoit :
+- la source de l'image (`imageSrc`),
+- le texte alternatif (`imageAlt`),
+- la liste des 4 axes (`axes`).
+
+Le composant gère **uniquement** le visuel (cadre + image + pastilles). Il ne gère pas le texte du hero, qui reste dans `HomePage`.
+
+### 2. Le cadre irrégulier
+Le cadre de l'image n'est pas un rectangle parfait. Il doit évoquer le sceau du logo sans le copier :
+- **Bord gauche en arc de cercle** (l'image est découpée par un arc sur son bord gauche), les trois autres bords francs (rayon 2 px, cohérent avec `--rayon-fiche`).
+- L'arc est une signature visuelle, pas une décoration : il rappelle le sceau et structure la transition entre le texte (à gauche) et l'image (à droite).
+- Le cadre est réalisé en CSS pur (pas d'image de cadre, pas de SVG). Utiliser une découpe (`clip-path` ou `border-radius` asymétrique) qui reste nette à toutes les tailles.
+- Pas d'ombre portée sur le cadre (conforme UX/UI §14). Si un relief est nécessaire, utiliser un fin filet `--bordure` sur les bords francs, pas sur l'arc.
+
+### 3. Les 4 pastilles
+- Une pastille par axe, avec le **nom de l'axe** (texte seul, pas d'icône : 4 icônes différentes créeraient un effet « slop »).
+- Fond opaque `--seve`, texte `--marine` (contraste 8,6:1, conforme UX/UI §4), rayon `--rayon-fiche`, hauteur 32-36 px, padding horizontal 12 px, texte en `text-petit` et `font-semibold`.
+- **Desktop** : les 4 pastilles sont alignées en **colonne verticale** sur le bord gauche de l'image, chevauchant légèrement le contour (elles débordent de quelques pixels sur le texte à gauche). Espacement régulier entre les pastilles.
+- **Mobile** : les 4 pastilles passent **sous l'image**, en grille 2×2, centrées ou alignées à gauche selon la composition. Elles ne chevauchent plus l'image.
+- Les pastilles ne masquent pas de zone importante de l'image (le client doit fournir une image avec une zone calme sur le bord gauche).
+
+### 4. Intégration dans le hero
+Dans `HomePage`, le composant `HeroVisual` remplace le bloc de couleur actuel à droite. La composition reste :
+- Texte à gauche (H1, paragraphe, deux boutons) : inchangé.
+- `HeroVisual` à droite.
+
+Ne pas modifier le H1, le paragraphe, les boutons, ni l'animation de révélation du H1 (`hero-title-reveal`).
+
+### 5. Image
+- L'image est fournie par le client (Unsplash, licence libre, optimisée en WebP, largeur adaptée, ≤ 250 Ko selon TRD §7).
+- L'image est importée comme les autres assets (`src/assets/`), pas référencée par URL externe.
+- L'image a un texte alternatif descriptif (ex. « Séance de formation dans la salle du centre »), pas « image » ni « photo ».
+- L'image est chargée avec `loading="lazy"` si elle est sous la ligne de flottaison (ce n'est pas le cas ici, mais à vérifier) et avec des dimensions `width`/`height` pour éviter le CLS (TRD §7).
+
+## Contraintes
+- Aucune couleur, taille ou espacement en dur : tout passe par les variables de `tokens.css` et les classes Tailwind existantes.
+- Pas d'ombre portée sur le cadre ni sur les pastilles.
+- Pas d'icône dans les pastilles (texte seul).
+- Pas d'animation sur les pastilles (le hero a déjà l'animation du H1 ; ne pas surcharger).
+- `prefers-reduced-motion` : aucune animation ajoutée par ce composant.
+- Accessibilité : les pastilles sont du texte lisible, pas des images ; le contraste est garanti par le fond opaque ; l'image a un `alt` descriptif ; le focus clavier n'est pas piégé (les pastilles ne sont pas interactives).
+- Responsive : 360 px, 768 px, 1280 px. Sur 360 px, la composition s'empile (texte, puis image, puis pastilles en grille 2×2).
+- Ne pas toucher aux autres composants (`Header`, `Footer`, `SectionTitle`, `Button`, etc.).
+
+## Fichiers concernés
+- **À créer** : le composant `HeroVisual` (emplacement à confirmer : `src/features/home/HeroVisual.tsx` ou `src/shared/ui/HeroVisual.tsx`).
+- **À modifier** : `src/features/home/HomePage.tsx` (remplacer le bloc de couleur par `HeroVisual`).
+- **À ne pas modifier** : `SectionTitle.tsx`, `Button.tsx`, `index.css` (sauf si une classe utilitaire manque pour le cadre, à ajouter de façon minimale).
+
+## Vérification après implémentation
+1. `npm run test` : tous les tests passent.
+2. `npm run build` : OK, le HTML pré-rendu contient l'image et les 4 pastilles.
+3. `npm run dev` :
+   - Desktop : texte à gauche, image à droite avec cadre en arc à gauche, 4 pastilles en colonne chevauchant le bord gauche de l'image.
+   - Mobile (360 px) : texte au-dessus, image en dessous, 4 pastilles en grille 2×2 sous l'image.
+   - Contraste des pastilles vérifié (texte marine sur fond sève).
+   - Aucune ombre, aucun débordement, aucune image cassée.
+   - Le H1 et son animation `hero-title-reveal` fonctionnent toujours.
+4. Accessibilité : l'image a un `alt` descriptif, les pastilles sont lues comme du texte, pas de focus piégé.
+
+## Rapport attendu dns rapport.md
+- Fichiers créés et modifiés.
+- Résultat de `npm run test` et `npm run build`.
+- Captures ou description du rendu desktop et mobile.
+- Toute difficulté rencontrée (notamment sur le cadre en arc : `clip-path` vs `border-radius` asymétrique).
+- Confirmation que l'image est bien dans le HTML pré-rendu.

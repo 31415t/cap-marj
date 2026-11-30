@@ -1,5 +1,4 @@
 import type { RouteRecord } from 'vite-react-ssg'
-import { PageLayout } from './shared/ui/PageLayout'
 import { HomePage } from './features/home/HomePage'
 import { DesignPage } from './features/dev/DesignPage'
 import { TeamPage } from './features/team/TeamPage'
@@ -10,16 +9,7 @@ import { LegalPage } from './features/legal/LegalPage'
 import { PrivacyPage } from './features/legal/PrivacyPage'
 import { NotFoundPage } from './features/not-found/NotFoundPage'
 import { ContactPage } from './features/contact/ContactPage'
-import { Outlet, ScrollRestoration } from 'react-router-dom'
-
-function RootLayout() {
-  return (
-    <PageLayout>
-      <ScrollRestoration />
-      <Outlet />
-    </PageLayout>
-  )
-}
+import { RootLayout } from './shared/ui/RootLayout'
 
 export const routes: RouteRecord[] = [
   {

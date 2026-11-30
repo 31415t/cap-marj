@@ -37,3 +37,79 @@ h1, h2, h3 {
   font-weight: 600;
   line-height: 1.2;
 }
+
+.hero-visual__art {
+  border-radius: 42% 58% 48% 52% / 43% 37% 63% 57%;
+}
+
+.hero-visual__thumb-hole {
+  top: 8%;
+  right: 12%;
+  width: 14%;
+  aspect-ratio: 1;
+  border: 1px solid var(--bordure);
+  border-radius: 50%;
+  background: var(--papier);
+}
+
+.hero-axis-pill {
+  opacity: 0;
+  scale: 0.82;
+  transform: rotate(var(--pill-rotation));
+  animation: hero-axis-appear 500ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transition: transform 180ms ease, scale 180ms ease, background-color 180ms ease;
+}
+
+.hero-axis-pill:nth-child(1) {
+  --pill-rotation: -6deg;
+  --pill-hover-rotation: -2deg;
+  top: 12%;
+  left: 4%;
+  animation-delay: 80ms;
+}
+
+.hero-axis-pill:nth-child(2) {
+  --pill-rotation: 5deg;
+  --pill-hover-rotation: 1deg;
+  top: 39%;
+  right: 3%;
+  animation-delay: 180ms;
+}
+
+.hero-axis-pill:nth-child(3) {
+  --pill-rotation: 3deg;
+  --pill-hover-rotation: -1deg;
+  bottom: 24%;
+  left: 12%;
+  animation-delay: 280ms;
+}
+
+.hero-axis-pill:nth-child(4) {
+  --pill-rotation: -4deg;
+  --pill-hover-rotation: 0deg;
+  right: 8%;
+  bottom: 8%;
+  animation-delay: 380ms;
+}
+
+.hero-axis-pill:hover {
+  transform: translateY(calc(var(--e-1) * -1)) rotate(var(--pill-hover-rotation));
+  scale: 1.06;
+  background-color: var(--seve);
+}
+
+@keyframes hero-axis-appear {
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-axis-pill {
+    opacity: 1;
+    scale: 1;
+    animation: none;
+    transition: none;
+  }
+}
