@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, Menu, X } from 'lucide-react'
+import ChevronDown from 'lucide-react/dist/esm/icons/chevron-down.mjs'
+import Menu from 'lucide-react/dist/esm/icons/menu.mjs'
+import X from 'lucide-react/dist/esm/icons/x.mjs'
 import { Link, useLocation } from 'react-router-dom'
 import { ButtonLink } from './Button'
 import { Badge } from './Badge'

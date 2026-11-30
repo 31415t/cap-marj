@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowUp } from 'lucide-react'
+import ArrowUp from 'lucide-react/dist/esm/icons/arrow-up.mjs'
 
 const SHOW_AFTER = 600 // px de défilement avant apparition
 

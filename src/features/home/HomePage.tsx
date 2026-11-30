@@ -111,11 +111,12 @@ function Hero({ axes }: { axes: Axe[] }) {
       </div>
       <div className="md:col-span-5">
         <HeroVisual
-          imageSrc="/images/equipe/heroimage.jpg"
+          imageSrc="/images/equipe/heroimage-1600.webp"
+          srcSet="/images/equipe/heroimage-800.webp 800w, /images/equipe/heroimage-1600.webp 1600w"
           imageAlt="Groupe de personnes célébrant ensemble au coucher du soleil"
           axes={axes}
-          imageWidth={5760}
-          imageHeight={3840}
+          imageWidth={1600}
+          imageHeight={1067}
         />
       </div>
     </section>
@@ -175,7 +176,14 @@ function AboutSection({ org }: { org: Organisation | null }) {
       </div>
       <div className="md:col-span-5">
         <div className="aspect-4/3 bg-seve rounded-(--rayon-fiche) flex items-center justify-center">
-          <img src="/images/equipe/Eventpicture1.jpg" alt="" className="h-full w-full object-cover" />
+          <img
+            src="/images/equipe/Eventpicture1.webp"
+            alt=""
+            width={760}
+            height={570}
+            loading="lazy"
+            className="h-full w-full object-cover"
+          />
         </div>
       </div>
     </section>

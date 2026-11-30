@@ -1,4 +1,4 @@
-import { Asterisk } from 'lucide-react'
+import Asterisk from 'lucide-react/dist/esm/icons/asterisk.mjs'
 import type { ReactNode } from 'react'
 
 const TitleIcon = Asterisk

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { ContactRequestSchema, type ContactRequest, type Service } from '../../data/contracts'
+import type { ContactRequest, Service } from '../../data/contracts'
 import { Button } from '../../shared/ui/Button'
 import { Field } from '../../shared/ui/Field'
 
@@ -15,13 +14,40 @@ export function ContactForm({ services }: Props) {
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<ContactRequest>({
-    resolver: zodResolver(ContactRequestSchema),
     defaultValues: { name: '', email: '', phone: '', serviceId: '', message: '', website: '' },
   })
 
   const onSubmit = async (data: ContactRequest) => {
+    let hasError = false
+    if (data.name.trim().length < 2) {
+      setError('name', { message: 'Indiquez votre nom.' })
+      hasError = true
+    }
+    if (!data.email && !data.phone) {
+      setError('email', { message: 'Indiquez au moins un courriel ou un téléphone.' })
+      hasError = true
+    }
+    if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+      setError('email', { message: 'Adresse courriel invalide.' })
+      hasError = true
+    }
+    if (data.phone && data.phone.length < 6) {
+      setError('phone', { message: 'Numéro trop court.' })
+      hasError = true
+    }
+    if (data.message.trim().length < 10) {
+      setError('message', { message: 'Message trop court (10 caractères minimum).' })
+      hasError = true
+    }
+    if (data.message.length > 4000) {
+      setError('message', { message: 'Message trop long (4000 caractères maximum).' })
+      hasError = true
+    }
+    if (hasError) return
+
     setStatus('sending')
     setServerError(null)
     try {
@@ -68,7 +94,12 @@ export function ContactForm({ services }: Props) {
         Ne décrivez pas votre situation personnelle dans ce formulaire. Nous en parlerons lors de notre échange.
       </p>
 
-      <Field label="Nom" error={errors.name?.message} {...register('name')} autoComplete="name" />
+      <Field
+        label="Nom"
+        error={errors.name?.message}
+        {...register('name')}
+        autoComplete="name"
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Field
@@ -89,14 +120,24 @@ export function ContactForm({ services }: Props) {
         />
       </div>
 
-      <Field as="select" label="Service concerné" error={errors.serviceId?.message} {...register('serviceId')}>
+      <Field
+        as="select"
+        label="Service concerné"
+        error={errors.serviceId?.message}
+        {...register('serviceId')}
+      >
         <option value="">— Choisir —</option>
         {services.map((service) => (
           <option key={service.id} value={service.id}>{service.name}</option>
         ))}
       </Field>
 
-      <Field as="textarea" label="Message" error={errors.message?.message} {...register('message')} />
+      <Field
+        as="textarea"
+        label="Message"
+        error={errors.message?.message}
+        {...register('message')}
+      />
 
       <div className="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
         <label>

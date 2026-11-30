@@ -1,15 +1,17 @@
 import type { RouteRecord } from 'vite-react-ssg'
 import { HomePage } from './features/home/HomePage'
 import { DesignPage } from './features/dev/DesignPage'
-import { TeamPage } from './features/team/TeamPage'
-import { TeamMemberPage } from './features/team/TeamMemberPage'
 import equipeSeed from './data/seed/equipe.json'
-import { AboutPage } from './features/about/AboutPage'
-import { LegalPage } from './features/legal/LegalPage'
-import { PrivacyPage } from './features/legal/PrivacyPage'
-import { NotFoundPage } from './features/not-found/NotFoundPage'
-import { ContactPage } from './features/contact/ContactPage'
 import { RootLayout } from './shared/ui/RootLayout'
+import {
+  LazyAboutPage,
+  LazyContactPage,
+  LazyLegalPage,
+  LazyNotFoundPage,
+  LazyPrivacyPage,
+  LazyTeamMemberPage,
+  LazyTeamPage,
+} from './routes/lazyPages'
 
 export const routes: RouteRecord[] = [
   {
@@ -17,17 +19,17 @@ export const routes: RouteRecord[] = [
     Component: RootLayout,
     children: [
       { index: true, Component: HomePage },
-      { path: 'equipe', Component: TeamPage },
+      { path: 'equipe', Component: LazyTeamPage },
       {
   path: 'equipe/:slug',
-  Component: TeamMemberPage,
+  Component: LazyTeamMemberPage,
   getStaticPaths: () => equipeSeed.map((m) => `/equipe/${m.slug}`),
 },
-      { path: 'contact', Component: ContactPage },
-      { path: 'a-propos', Component: AboutPage },
-{ path: 'mentions-legales', Component: LegalPage },
-{ path: 'confidentialite', Component: PrivacyPage },
-{ path: '*', Component: NotFoundPage },
+      { path: 'contact', Component: LazyContactPage },
+      { path: 'a-propos', Component: LazyAboutPage },
+{ path: 'mentions-legales', Component: LazyLegalPage },
+{ path: 'confidentialite', Component: LazyPrivacyPage },
+{ path: '*', Component: LazyNotFoundPage },
     ],
   },
   ...(import.meta.env.DEV

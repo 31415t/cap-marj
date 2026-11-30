@@ -4,7 +4,7 @@ import type { Axe, Organisation, Service, TimelineEvent } from '../../data/contr
 import { AxisBlock } from '../../shared/ui/AxisBlock'
 import { Timeline } from '../../shared/ui/Timeline'
 import { SectionTitle } from '../../shared/ui/SectionTitle'
-import { ChevronDown } from 'lucide-react'
+import ChevronDown from 'lucide-react/dist/esm/icons/chevron-down.mjs'
 import { PageMeta } from '../../shared/ui/PageMeta'
 
 function Section({

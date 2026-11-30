@@ -2,6 +2,7 @@ import type { Axe } from '../../data/contracts'
 
 export interface HeroVisualProps {
   imageSrc: string
+  srcSet?: string
   imageAlt: string
   axes: Axe[]
   imageWidth: number
@@ -10,6 +11,7 @@ export interface HeroVisualProps {
 
 export function HeroVisual({
   imageSrc,
+  srcSet,
   imageAlt,
   axes,
   imageWidth,
@@ -20,6 +22,8 @@ export function HeroVisual({
       <div className="hero-visual__art relative aspect-16/10 overflow-hidden border border-bordure bg-seve">
         <img
           src={imageSrc}
+          srcSet={srcSet}
+          sizes="(min-width: 768px) 480px, calc(100vw - 2rem)"
           alt={imageAlt}
           width={imageWidth}
           height={imageHeight}
