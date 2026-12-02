@@ -1,63 +1,42 @@
-# Rapport d'implementation
+Le rapport est juste sur l'essentiel. Ce que je préconise : **migrer le formulaire vers un Worker Cloudflare** dans le même déploiement, plutôt que de garder l'API sur Vercel.
 
-## Fichiers modifiés
+## Ce que je valide et ce que je corrige
+- **Pas de règle SPA générale.** Le site est pré-rendu avec `vite-react-ssg`, donc ce que je t'avais dit sur le mode « application monopage » ne s'applique plus. Une règle qui renvoie tout vers `index.html` masquerait les vraies erreurs 404. Pour avoir une page 404 explicite, le réglage `404-page` définit clairement le comportement quand le site a un `404.html`. Vérifie que ton build en génère un.
+- **`_headers` fonctionne aussi avec Workers.** On crée un fichier `_headers` sans extension dans le dossier des fichiers statiques, et ses règles remplacent les en-têtes par défaut. Son idée de le mettre dans `public/` est bonne : les fichiers de ce dossier sont copiés dans le dossier de sortie au build.
+- **Workers plutôt que Pages.** Le rapport propose Pages, qui fonctionne toujours, mais comme je te l'ai dit, Cloudflare oriente les nouveaux projets vers Workers Static Assets. Si tu préfères la simplicité du tableau de bord de Pages pour la V0, ça reste acceptable, et une migration reste possible plus tard.
 
-- `src/shared/ui/SectionTitle.tsx` : nouveau composant partagé rendant un `h1` ou `h2`, avec l'icône Lucide `Asterisk` décorative et l'animation de rotation au survol.
-- `src/shared/ui/_tests_/SectionTitle.test.tsx` : tests Vitest/Testing Library du niveau de titre, du nom accessible et de l'attribut `aria-hidden`.
-- `src/features/home/HomePage.tsx` : remplacement des titres `h2` ciblés par `SectionTitle level={2}`, avec conservation des classes spécifiques.
-- `src/features/about/AboutPage.tsx` : remplacement du `h1` principal par `SectionTitle level={1}`.
-- `src/features/team/TeamPage.tsx` : remplacement du `h1` principal par `SectionTitle level={1}`.
-- `src/features/team/TeamMemberPage.tsx` : remplacement des `h1` de la fiche membre et de l'état introuvable par `SectionTitle`.
-- `src/features/contact/ContactPage.tsx` : remplacement du `h1` principal par `SectionTitle level={1}`.
-- `src/features/legal/LegalPage.tsx` : remplacement du `h1` principal par `SectionTitle level={1}`.
-- `src/features/legal/PrivacyPage.tsx` : remplacement du `h1` principal par `SectionTitle level={1}`.
-- `src/features/not-found/NotFoundPage.tsx` : remplacement du `h1` principal par `SectionTitle level={1}`.
-- `.github/copilot-instructions.md` : ajout des instructions agent spécifiques au projet.
-- `src/shared/ui/Header.tsx` : les CTA « Nous contacter » sont devenus des liens vers `/contact`.
-- `src/shared/ui/TeamCard.tsx` : ajout du support optionnel de `onReadMore` et rendu en bouton dans ce mode.
-- `src/shared/ui/_tests_/TeamCard.test.tsx` : ajout du `MemoryRouter` aux rendus nécessitant un lien.
-- `src/shared/ui/Field.tsx` : typage polymorphe de remplacement sans `any`.
-- `src/shared/ui/RootLayout.tsx` : extraction du layout pour satisfaire React Fast Refresh.
-- `src/data/seed/equipe.json` : correction des positions uniques de 1 à 11.
-- `src/data/contracts/_tests_/contracts.test.ts` : remplacement du test codé en dur sur 9 membres et correction de la syntaxe.
+## Le formulaire : mon choix
+Trois options :
+1. **Garder l'API sur Vercel.** Je l'écarte. Hobby est réservé à un usage non commercial, donc il faudrait Pro à 20 $/mois, ce qui annule ton économie. Tu ajoutes aussi du CORS, une règle CSP et une deuxième plateforme pour une seule fonction.
+2. **Fonction Supabase Edge.** Cohérent à terme (Google Meet, MonCash et autres logiques serveur y iront en V1), mais ton backend n'est pas encore en place et la requête serait entre deux domaines.
+3. **Worker Cloudflare (mon choix pour la V0).** La route `/api/contact` reste sur le même domaine, donc ta CSP `connect-src 'self'` ne change pas et le code frontend non plus. Les fichiers statiques n'invoquent pas le Worker, seules les routes `/api/*` le font.
 
-## Vérifications
+Garde l'URL `/api/contact` stable. Quand le backend Supabase arrivera en V1, tu pourras déplacer l'implémentation sans toucher au frontend, ce qui respecte ta règle que les versions s'emboîtent.
 
-- `npm run test` : réussite complète, 17 fichiers de tests passent, soit 70 tests sur 70.
-- Tests ciblés des 3 fichiers précédemment en échec : 18 tests sur 18 passent.
-- `npm run lint` : réussite complète.
-- `npm run build` : réussite complète, avec génération des 17 pages statiques.
+Un exemple de configuration à adapter :
 
-## Difficultés
+```jsonc
+{
+  "name": "cap-marj",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+    "not_found_handling": "404-page"
+  }
+}
+```
 
-- Les 11 membres de l'équipe avaient une position dupliquée : les positions ont été rendues uniques de 1 à 11.
-- Les boutons « Nous contacter » du header ont été transformés en liens React Router vers `/contact`.
-- `TeamCard` prend maintenant en charge le callback `onReadMore` déjà utilisé par la page design et conserve un lien normal sur les pages de contenu.
-- Les tests `TeamCard` rendent désormais le composant dans un `MemoryRouter`.
+Tu déploies ensuite avec `npm run build` puis `npx wrangler deploy`.
 
-## Visuel du hero
+## Points de sécurité à ne pas oublier
+1. **Les en-têtes ne s'appliquent pas aux réponses du Worker.** Les règles de `_headers` ne touchent pas les réponses générées par du code Worker, donc ajoute les en-têtes de sécurité directement dans la réponse de `/api/contact`.
+2. **CSP en V1.** `connect-src 'self'` bloquera les appels à Supabase. Il faudra y ajouter l'adresse de ton projet.
+3. **`'unsafe-inline'` dans `script-src`** affaiblit la protection contre les failles XSS. Si le pré-rendu t'oblige à le garder au début, prévois de passer à des empreintes (hash) plus tard, surtout pour un site de santé mentale.
+4. **Adresse workers.dev.** Ton en-tête `X-Robots-Tag: index, follow` s'applique partout. Ajoute une règle `noindex` pour l'adresse `*.workers.dev` afin qu'elle n'apparaisse pas dans les résultats de recherche.
+5. **Antispam du formulaire.** Un champ piège (honeypot), une limite de fréquence et un captcha comme Turnstile de Cloudflare (à vérifier) évitent que le formulaire serve de relais de spam. Garde les clés dans les secrets du Worker, jamais dans le frontend.
+6. **Envoi des messages.** Resend (offre gratuite limitée à 100 emails par jour) suffit pour un formulaire de contact. Vérifie que le domaine d'envoi est authentifié (SPF/DKIM) pour que les emails n'arrivent pas en spam.
 
-### Fichiers créés et modifiés
-
-- `src/features/home/HeroVisual.tsx` : nouveau composant pour le cadre d'image, les quatre pastilles et leur comportement responsive.
-- `src/assets/hero-event.jpg` : image d'événement importée comme asset Vite, 1000×750 px et environ 88 Ko.
-- `src/features/home/HomePage.tsx` : remplacement du bloc de couleur du hero par `HeroVisual`, avec les axes chargés ou les données seed pour le SSG.
-- `src/features/home/_tests_/HomePage.test.tsx` : assertions ciblées sur la liste des pastilles du hero et sur l'image descriptive.
-
-### Vérifications
-
-- `npm run test` : réussite complète, 17 fichiers de tests passent, soit 71 tests sur 71.
-- `npm run build` : réussite complète, avec génération des 17 pages statiques.
-- `dist/index.html` contient le texte alternatif « Séance de formation communautaire du CAP-MARJ ».
-- `dist/index.html` contient les quatre libellés : « Santé globale », « Recherche intégrée », « Entrepreneuriat social » et « Engagement communautaire ».
-- Le build référence l'asset `hero-event-Dk2QOKld.jpg`, généré à environ 88 Ko.
-
-### Rendu
-
-- Desktop : cadre avec bord gauche arrondi à 50 %, trois autres bords francs avec `--rayon-fiche`, sans ombre.
-- Mobile : pastilles en grille 2×2 sous l'image.
-- Pastilles opaques avec `bg-seve`, `text-marine`, espacements des tokens et rayon `--rayon-fiche`.
-
-### Difficultés
-
-- Le test des axes devenait ambigu car les noms apparaissent dans le hero et dans la section suivante; il a été resserré sur la liste accessible « Axes du centre ».
+Veux-tu que je t'écrive le code du Worker `/api/contact` (validation, antispam, envoi par Resend, en-têtes de sécurité) que tu pourras coller dans ton projet ?
