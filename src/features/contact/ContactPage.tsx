@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { getContentRepository } from '../../data'
 import type { Service } from '../../data/contracts'
 import { site } from '../../config/site'
-import { EmergencyNotice } from '../../shared/ui/EmergencyNotice'
+//import { EmergencyNotice } from '../../shared/ui/EmergencyNotice'
 import { ContactForm } from './ContactForm'
 import { SectionTitle } from '../../shared/ui/SectionTitle'
 import { PageMeta } from '../../shared/ui/PageMeta'
@@ -52,7 +52,6 @@ export function ContactPage() {
             </p>
           </section>
 
-          <EmergencyNotice phones={[...site.phones]} />
         </div>
       </div>
     </article>

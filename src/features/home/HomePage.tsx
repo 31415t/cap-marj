@@ -7,7 +7,7 @@ import { AxisBlock } from '../../shared/ui/AxisBlock'
 import { ServiceCard } from '../../shared/ui/ServiceCard'
 import { TeamCard } from '../../shared/ui/TeamCard'
 import { Accordion } from '../../shared/ui/Accordion'
-import { EmergencyNotice } from '../../shared/ui/EmergencyNotice'
+//import { EmergencyNotice } from '../../shared/ui/EmergencyNotice'
 import { SectionTitle } from '../../shared/ui/SectionTitle'
 import axesSeed from '../../data/seed/axes.json'
 import faqSeed from '../../data/seed/faq.json'
@@ -219,20 +219,13 @@ function FaqSection({ faq }: { faq: FaqItem[] }) {
 
 function ContactSection() {
   return (
-    <section className="py-12 border-t border-bordure grid grid-cols-1 md:grid-cols-12 gap-8">
-      <div className="md:col-span-5 space-y-4">
+    <section className="py-12 border-t border-bordure grid grid-cols-1 gap-8">
+      <div className="space-y-4">
         <SectionTitle level={2} className="text-marine">Contact</SectionTitle>
         <p className="text-corps text-encre-douce">
           Écrivez-nous pour toute question, prise de rendez-vous ou demande d'information.
         </p>
-        <EmergencyNotice phones={[]} />
         <Link to="/contact"><Button>Nous contacter</Button></Link>
-      </div>
-      <div className="md:col-span-7">
-        <div className="border border-bordure rounded-(--rayon-fiche) p-6 text-encre-douce text-petit">
-          Le formulaire de contact complet est disponible sur la page{' '}
-          <Link to="/contact" className="text-vert-cap underline underline-offset-[3px]">Contact</Link>.
-        </div>
       </div>
     </section>
   )

@@ -50,13 +50,13 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto px-4 md:px-6 pb-8" style={{ maxWidth: 'var(--largeur-page)' }}>
-        <p className="text-petit text-papier/80">
+      <div className="mx-auto px-4 border-t border-t-bordure md:px-6 pb-8" style={{ maxWidth: 'var(--largeur-page)' }}>
+        <p className="text-petit mt-2 text-papier/80">
           Les tarifs et les modalités varient selon la situation. Pour toute information non présente sur le site (tarifs, disponibilité, cas particulier),{' '}
           <Link to="/contact" className="underline underline-offset-[3px]">contactez directement le centre</Link>.
         </p>
         <p className="mt-4 text-petit text-papier/70">
-          © {year} {site.name}. Tous droits réservés. Numéro fiscal : {site.taxId}.
+          © {year} {site.name}. Tous droits réservés.
         </p>
       </div>
     </footer>
